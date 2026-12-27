@@ -1,0 +1,59 @@
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class Flashcard(BaseModel):
+    question: str = Field(
+        description="A short question about the topic"
+    )
+    answer: str = Field(
+        description="A clear one-line answer"
+    )
+
+
+class FlashcardSet(BaseModel):
+    topic: str = Field(
+        description="The subject of the flashcards"
+    )
+    cards: list[Flashcard] = Field(
+        description="Exactly five flashcards",
+        min_length=5,
+        max_length=5
+    )
+
+
+class QuizQuestion(BaseModel):
+    question: str = Field(
+        description="A multiple-choice question"
+    )
+
+    options: list[str] = Field(
+        description="Exactly four answer options",
+        min_length=4,
+        max_length=4
+    )
+
+    correct_index: int = Field(
+        description="Index of the correct option, from 0 to 3",
+        ge=0,
+        le=3
+    )
+
+    @field_validator("options")
+    @classmethod
+    def validate_options(cls, options):
+        if len(set(options)) != 4:
+            raise ValueError("All four options must be unique")
+        return options
+
+
+class QuizSet(BaseModel):
+    topic: str = Field(
+        description="The quiz topic"
+    )
+
+    questions: list[QuizQuestion] = Field(
+        description="Exactly three quiz questions",
+        min_length=3,
+        max_length=3
+    )
